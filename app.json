@@ -1,24 +1,25 @@
 {
   "expo": {
-    "name": "excited-green-fudge",
-    "slug": "snack-f2fc0cc3-f139-401b-ba5b-c635ce7a4822",
+    "name": "SwipeClean",
+    "slug": "swipeclean",
     "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "icon": "./icon.png",
     "android": {
+      "package": "com.swipeclean.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./android-icon-foreground.png",
+        "backgroundColor": "#020617"
       }
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow SwipeClean to view your photos.",
+          "savePhotosPermission": "Allow SwipeClean to organize your photos.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ]
+    ]
   }
 }
