@@ -28,19 +28,34 @@ export default function App() {
 
   const pan = useRef(new Animated.ValueXY()).current;
 
-  useEffect(() => {
-    (async () => {
-      const { status } = await MediaLibrary.requestPermissionsAsync();
+  const loadGallery = async () => {
+    try {
+      setStatusMsg('');
+      const { status } = await MediaLibrary.requestPermissionsAsync(false, ['photo']);
       setHasPermission(status === 'granted');
-      if (status === 'granted') {
-        const media = await MediaLibrary.getAssetsAsync({
-          first: 40,
-          mediaType: 'photo',
-          sortBy: ['creationTime'],
-        });
-        setPhotos(media.assets);
+      if (status !== 'granted') return;
+
+      const media = await MediaLibrary.getAssetsAsync({
+        first: 40,
+        mediaType: [MediaLibrary.MediaType.photo],
+        sortBy: [[MediaLibrary.SortBy.creationTime, false]],
+      });
+      setPhotos(media.assets || []);
+      setIndex(0);
+      setStarred([]);
+      setTrashed([]);
+      setHistory([]);
+      if (!media.assets || media.assets.length === 0) {
+        setStatusMsg('Gallery returned 0 photos.');
       }
-    })();
+    } catch (e) {
+      setHasPermission(true);
+      setStatusMsg('Load error: ' + e.message);
+    }
+  };
+
+  useEffect(() => {
+    loadGallery();
   }, []);
 
   const panResponder = PanResponder.create({
@@ -115,7 +130,14 @@ export default function App() {
     return <SafeAreaView style={styles.center}><ActivityIndicator size="large" color="#fbbf24" /></SafeAreaView>;
   }
   if (hasPermission === false) {
-    return <SafeAreaView style={styles.center}><Text style={styles.title}>Photo permission needed</Text></SafeAreaView>;
+    return (
+      <SafeAreaView style={styles.center}>
+        <Text style={styles.title}>Photo permission needed</Text>
+        <TouchableOpacity style={styles.reloadBtn} onPress={loadGallery}>
+          <Text style={styles.reloadText}>Try Again</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
   }
 
   const currentPhoto = photos[index];
@@ -165,6 +187,9 @@ export default function App() {
               <Text style={styles.deleteText}>Confirm & Delete {trashed.length} Photos</Text>
             </TouchableOpacity>
           )}
+          <TouchableOpacity style={styles.reloadBtn} onPress={loadGallery}>
+            <Text style={styles.reloadText}>Reload Photos</Text>
+          </TouchableOpacity>
           {!!statusMsg && <Text style={styles.status}>{statusMsg}</Text>}
         </View>
       )}
@@ -174,7 +199,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#020617', padding: 16, justifyContent: 'space-between' },
-  center: { flex: 1, backgroundColor: '#020617', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  center: { flex: 1, backgroundColor: '#020617', alignItems: 'center', justifyContent: 'center', padding: 20, gap: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12 },
   title: { color: '#fff', fontSize: 22, fontWeight: '800', textAlign: 'center' },
   sub: { color: '#94a3b8', fontSize: 15, textAlign: 'center', marginTop: 4 },
@@ -187,8 +212,10 @@ const styles = StyleSheet.create({
   undoBtn: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#475569', alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 26, color: '#fff' },
   undoText: { fontSize: 20 },
-  summary: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  summary: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
   deleteBtn: { backgroundColor: '#e11d48', paddingVertical: 14, paddingHorizontal: 22, borderRadius: 16, marginTop: 8 },
   deleteText: { color: '#fff', fontWeight: '700', fontSize: 15, textAlign: 'center' },
+  reloadBtn: { backgroundColor: '#1e293b', paddingVertical: 12, paddingHorizontal: 22, borderRadius: 14, borderWidth: 1, borderColor: '#475569' },
+  reloadText: { color: '#f8fafc', fontWeight: '700', fontSize: 14 },
   status: { color: '#34d399', fontSize: 14, fontWeight: '600', marginTop: 8, textAlign: 'center' },
 });
