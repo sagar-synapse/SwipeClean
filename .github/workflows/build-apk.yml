@@ -17,12 +17,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
-      - run: npx expo install expo-asset
-      - run: npx expo install --fix
-      - run: npx expo prebuild --platform android --non-interactive
-      - run: cd android && ./gradlew assembleRelease
+      - run: npx create-expo-app@latest clean-app --template blank --yes
+      - run: |
+          cp App.js clean-app/App.js
+          cp app.json clean-app/app.json
+          cp *.png clean-app/ 2>/dev/null || true
+      - run: cd clean-app && npx expo install expo-media-library
+      - run: cd clean-app && npx expo prebuild --platform android --non-interactive
+      - run: cd clean-app/android && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: SwipeClean-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: clean-app/android/app/build/outputs/apk/release/app-release.apk
