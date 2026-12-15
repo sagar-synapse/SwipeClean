@@ -17,7 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - run: npm install
       - run: npx expo prebuild --platform android --non-interactive
       - run: cd android && ./gradlew assembleRelease
