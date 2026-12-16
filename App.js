@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 const { width } = Dimensions.get('window');
 const SWIPE_THRESHOLD = 100;
@@ -35,11 +35,12 @@ export default function App() {
       setHasPermission(status === 'granted');
       if (status !== 'granted') return;
 
-      const media = await MediaLibrary.getAssetsAsync({
+            const media = await MediaLibrary.getAssetsAsync({
         first: 40,
-        mediaType: [MediaLibrary.MediaType.photo],
-        sortBy: [[MediaLibrary.SortBy.creationTime, false]],
+        mediaType: ['photo'],
+        sortBy: [['creationTime', false]],
       });
+
       setPhotos(media.assets || []);
       setIndex(0);
       setStarred([]);
